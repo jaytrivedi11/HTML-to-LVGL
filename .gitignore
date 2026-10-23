@@ -1,0 +1,12 @@
+# test artifacts
+tests/out/
+tests/.lvgl/
+__pycache__/
+*.pyc
+
+# editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+node_modules/
