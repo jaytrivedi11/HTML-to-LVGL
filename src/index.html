@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTML to LVGL converter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Montserrat:wght@400;500;700&display=swap">
+
+<link rel="stylesheet" href="css/app.css">
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="menu">
+  <span class="app"><i></i>HTML → LVGL</span>
+  <span class="sep"></span>
+  <span class="lbl">Examples</span>
+  <span id="starts" style="display:flex;gap:2px"></span>
+</header>
+<div class="tool">
+  <label>Screen <select id="preset"></select></label>
+  <span class="grp"><input id="w" type="number" min="64" max="2048" value="480" aria-label="Width"><span class="x">×</span><input id="h" type="number" min="64" max="2048" value="320" aria-label="Height"></span>
+  <label>LVGL <select id="ver"><option value="9">9.x</option><option value="8">8.3</option></select></label>
+  <label>Layout <select id="mode"><option value="abs">Absolute</option><option value="flex">CSS flex → LVGL flex</option></select></label>
+  <label>Fonts <input id="fonts" value="12,14,16,20,24,28,32,48" style="width:150px" title="Montserrat sizes enabled in lv_conf.h"></label>
+  <label>Prefix <input id="prefix" value="ui" style="width:60px"></label>
+</div>
+
+<main class="work">
+  <section class="pane">
+    <div class="ph" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-src="html">index.html</button>
+      <button class="tab" role="tab" aria-selected="false" data-src="css">style.css</button>
+    </div>
+    <textarea class="ed" id="src-html" spellcheck="false" aria-label="HTML source"></textarea>
+    <textarea class="ed" id="src-css" spellcheck="false" aria-label="CSS source" hidden></textarea>
+  </section>
+
+  <section class="pane">
+    <div class="ph">
+      <button class="tab" aria-selected="true" tabindex="-1">Preview</button>
+      <span class="sp"></span>
+      <span class="r"><label class="tg"><input type="checkbox" id="boxes" checked> Widget outlines</label></span>
+    </div>
+    <div class="stage" id="stage"><div class="scrn" id="scrn"><iframe id="pv" title="Screen preview"></iframe></div></div>
+  </section>
+
+  <section class="pane p3">
+    <div class="ph" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-out="c">ui.c</button>
+      <button class="tab" role="tab" aria-selected="false" data-out="h">ui.h</button>
+      <button class="tab" role="tab" aria-selected="false" data-out="e">ui_events.c</button>
+      <button class="tab" role="tab" aria-selected="false" data-out="ref">Reference</button>
+      <span class="sp"></span>
+      <span class="r"><button class="btn" id="copy">Copy</button></span>
+    </div>
+    <pre class="out" id="out"><code></code></pre>
+    <div class="ref" id="ref" hidden>
+      <h2>Tag mapping</h2>
+      <table class="stack">
+        <thead><tr><th>HTML</th><th>LVGL</th><th>Carried over</th></tr></thead>
+        <tbody id="maprows"></tbody>
+      </table>
+      <h2>Notes</h2>
+      <ol>
+        <li>The preview renders in Montserrat Medium, LVGL's built-in font, so sizes and wrapping match. Each size snaps to the nearest one in the Fonts list.</li>
+        <li>Absolute layout is pixel-exact: any CSS layout is measured and placed with <code>lv_obj_set_pos</code>. Flex layout keeps <code>display:flex</code> as LVGL flex.</li>
+        <li><code>id="temp"</code> becomes the global <code>ui_temp</code> in ui.h.</li>
+        <li><code>onclick="on_fan"</code> registers an event; its stub goes in ui_events.c.</li>
+        <li>Images: convert each file with LVGL's image converter to the array name shown in ui.c (<code>img_logo</code> for logo.png).</li>
+        <li>Not converted: transforms, animations, background images, text and inset shadows, bold weights (need a custom font).</li>
+        <li>Call <code>ui_init()</code> once after <code>lv_init()</code> and display/touch setup.</li>
+      </ol>
+    </div>
+    <div class="warns" id="warns"></div>
+  </section>
+</main>
+<footer class="status" id="meta">Rendering…</footer>
+
+<script src="js/symbols.js"></script>
+<script src="js/preview-css.js"></script>
+<script src="js/converter.js"></script>
+<script src="js/highlight.js"></script>
+<script src="js/examples.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
