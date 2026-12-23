@@ -8,7 +8,7 @@ Most ESP32 touch-display projects build their UI with LVGL, but there is no gene
 
 - Visual designer: drag widgets from a palette, move and resize them, edit properties. Every change is written back to your HTML.
 - VS Code style editor: syntax colours, line numbers, auto-closing tags and suggestions for HTML, CSS and LVGL attributes.
-- Design tabs: keep several screens side by side, saved in your browser.
+- Tabs: the built-in examples plus your own designs (**+ New**), saved in your browser.
 - Round displays (GC9A01 and similar) with a circular preview and a warning for widgets that get cut off.
 - Runs entirely in the browser. No install, no build step, no account.
 - Pixel-exact: any CSS layout (grid, flex, margins, absolute positioning) is measured and placed in LVGL.
@@ -46,7 +46,7 @@ python3 -m http.server 8080      # or any static file server
 
 Open <http://localhost:8080> in Chrome, Edge or another Chromium-based browser. Opening `src/index.html` straight from disk also works.
 
-Pick an example from **Examples** in the menu bar (Smart home, Thermostat, Settings list), or start typing your own markup.
+The menu bar has a tab for each example (Smart home, Thermostat, Settings list, Round dial). Edit them freely; **↺** restores the original. **+ New** adds your own design, which you can rename (double-click) or delete.
 
 ## Using the editor
 

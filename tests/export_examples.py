@@ -27,10 +27,10 @@ def main():
         for i, name in enumerate(names):
             slug = name.lower().replace(" ", "_")
             for ver in ("9", "8"):
+                page.click(f"[data-ex='{i}']")
                 page.select_option("#ver", ver)
                 page.wait_for_timeout(600)
-                page.evaluate("window.__lvgl = null")
-                page.click(f"[data-ex='{i}']")
+                page.evaluate("window.__lvgl = null; H2L.app.build()")
                 page.wait_for_function("window.__lvgl")
                 page.wait_for_timeout(800)  # let any newer render finish
                 res = page.evaluate("window.__lvgl")

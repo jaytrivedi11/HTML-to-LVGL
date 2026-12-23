@@ -6,7 +6,7 @@
  */
 (function(H2L){
 'use strict';
-const {convert,previewCss:helper,highlightC:hl,EXAMPLES:EX}=H2L;
+const {convert,previewCss:helper,highlightC:hl}=H2L;
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -40,8 +40,6 @@ function clipped(marks,w){
   const c=w/2,slack=4;
   return marks.filter(m=>!/obj|arc|spinner|led/.test(m.k)&&[[m.r.x,m.r.y],[m.r.x+m.r.w,m.r.y],[m.r.x,m.r.y+m.r.h],[m.r.x+m.r.w,m.r.y+m.r.h]].some(([x,y])=>Math.hypot(x-c,y-c)>c+slack)).length;
 }
-
-$('starts').insertAdjacentHTML('beforeend',EX.map((e,i)=>`<button class="mi" data-ex="${i}">${esc(e.name)}</button>`).join(''));
 
 /* ---------- app ---------- */
 let cur='c',res=null,timer=0;
@@ -101,7 +99,6 @@ document.querySelectorAll('[data-src]').forEach(b=>b.addEventListener('click',()
 document.querySelectorAll('[data-out]').forEach(b=>b.addEventListener('click',()=>{
   document.querySelectorAll('[data-out]').forEach(x=>x.setAttribute('aria-selected',x===b));cur=b.dataset.out;show();
 }));
-document.querySelectorAll('[data-ex]').forEach(b=>b.addEventListener('click',()=>H2L.designs.example(EX[+b.dataset.ex])));
 for(const id of['src-html','src-css'])$(id).addEventListener('input',schedule);
 for(const id of['w','h'])$(id).addEventListener('input',()=>{if($('round').checked)$(id==='w'?'h':'w').value=$(id).value;syncPreset();schedule()});
 $('round').addEventListener('change',()=>{if($('round').checked){const d=Math.min(+$('w').value,+$('h').value);$('w').value=d;$('h').value=d}syncPreset();build()});
