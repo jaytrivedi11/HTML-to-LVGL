@@ -8,6 +8,8 @@ Most ESP32 touch-display projects build their UI with LVGL, but there is no gene
 
 - Visual designer: drag widgets from a palette, move and resize them, edit properties. Every change is written back to your HTML.
 - VS Code style editor: syntax colours, line numbers, auto-closing tags and suggestions for HTML, CSS and LVGL attributes.
+- Design tabs: keep several screens side by side, saved in your browser.
+- Round displays (GC9A01 and similar) with a circular preview and a warning for widgets that get cut off.
 - Runs entirely in the browser. No install, no build step, no account.
 - Pixel-exact: any CSS layout (grid, flex, margins, absolute positioning) is measured and placed in LVGL.
 - The preview uses Montserrat Medium, the font LVGL ships with, so text sizes and wrapping match the panel.
@@ -288,6 +290,7 @@ HTML-to-LVGL/
 │       ├── highlight.js    C syntax highlighting for the output panel
 │       ├── examples.js     built-in example screens
 │       ├── editor.js       syntax colours and suggestions (CodeMirror 5, from cdnjs)
+│       ├── designs.js      design tabs and saving
 │       ├── designer.js     drag and drop, selection and properties panel
 │       └── app.js          wires the editor, preview and output together
 ├── tests/

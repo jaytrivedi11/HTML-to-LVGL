@@ -166,7 +166,33 @@ select {
   border: 1px solid #ccd3e0; border-radius: 6px; background: #fff;
   font: inherit; padding: 0 8px;
 }
-.check { font-size: 14px; padding: 4px 4px; accent-color: #2f54eb; }`}
+.check { font-size: 14px; padding: 4px 4px; accent-color: #2f54eb; }`},
+{name:'Round dial',w:240,h:240,mode:'abs',round:true,html:`<div data-lv="arc" id="temp_arc" data-min="10" data-max="35" data-value="22"></div>
+<span class="wifi" data-symbol="WIFI"></span>
+<h1 id="temp">22°</h1>
+<p class="cap">Living room</p>
+<button id="btn_eco" onclick="on_eco">Eco</button>`,css:`body {
+  background: #0d1420;
+  color: #e8eef6;
+}
+#temp_arc {
+  position: absolute; left: 12px; top: 12px;
+  width: 216px; height: 216px;
+  --w: 12px; --on: #4da3ff; --off: #263447;
+}
+.wifi, h1, .cap {
+  position: absolute; left: 60px; width: 120px;
+  margin: 0; text-align: center;
+}
+.wifi { top: 46px; font-size: 16px; color: #5ad19a; }
+h1 { top: 72px; font-size: 48px; }
+.cap { top: 134px; font-size: 14px; color: #8fa4bd; }
+button {
+  position: absolute; left: 80px; top: 166px;
+  width: 80px; height: 34px;
+  border: 0; border-radius: 17px;
+  background: #4da3ff; color: #08131f;
+}`}
 ];
 
 H2L.EXAMPLES=EX;
