@@ -28,6 +28,8 @@ input[role=switch]:checked::after{left:27px}
 [data-lv=spinner]{border-radius:50%;border:8px solid var(--off,#e0e4ea);border-top-color:var(--on,#2196f3);animation:__spin 1s linear infinite}
 @keyframes __spin{to{transform:rotate(360deg)}}
 [data-lv=led]{border-radius:50%;background:var(--on,#ff3b30);box-shadow:0 0 10px var(--on,#ff3b30)}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:#9e9e9e;border-radius:2px}
 [data-symbol]::before{font-family:"Font Awesome 5 Free";font-weight:900;font-style:normal}
 ${Object.entries(SYM).map(([k,v])=>`[data-symbol=${k}]::before{content:"\\${v}"}`).join('\n')}`;
 }

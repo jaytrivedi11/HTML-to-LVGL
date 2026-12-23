@@ -92,7 +92,7 @@ function add(k,p){
     el.style.margin='0';
     el.style.whiteSpace='nowrap';
     el.style.left=Math.max(0,Math.round(p.x-(body?0:r.left+parseFloat(cs.borderLeftWidth))-20))+'px';
-    el.style.top=Math.max(0,Math.round(p.y-(body?0:r.top+parseFloat(cs.borderTopWidth))-10))+'px';
+    el.style.top=Math.max(0,Math.round(p.y-(body?0:r.top+parseFloat(cs.borderTopWidth))+(body?0:box.scrollTop)-10))+'px';
     parent.append(el,d.createTextNode('\n'));
   }
   sel=[...d.body.querySelectorAll('*')].indexOf(el);
@@ -122,7 +122,7 @@ function reparent(i,next){
   if(!body&&cs.position==='static')target.style.position='relative';
   Object.entries({position:'absolute',margin:'0',right:'auto',bottom:'auto',width:el.offsetWidth+'px',height:el.offsetHeight+'px',
     left:Math.round(next.left-(body?0:br.left+parseFloat(cs.borderLeftWidth)))+'px',
-    top:Math.round(next.top-(body?0:br.top+parseFloat(cs.borderTopWidth)))+'px'}).forEach(([k,v])=>s.style.setProperty(k,v));
+    top:Math.round(next.top-(body?0:br.top+parseFloat(cs.borderTopWidth))+(body?0:box.scrollTop))+'px'}).forEach(([k,v])=>s.style.setProperty(k,v));
   target.appendChild(s);
   sel=[...d.body.querySelectorAll('*')].indexOf(s);commit(d,true);return true;
 }
@@ -295,6 +295,12 @@ function init(){
   hit.addEventListener('pointerdown',start);hit.addEventListener('pointermove',moving);
   hit.addEventListener('pointerup',end);hit.addEventListener('pointercancel',()=>{drag=null;draw()});
   hit.addEventListener('keydown',keys);
+  /* the design surface covers the preview, so pass the mouse wheel on to scrolling containers */
+  hit.addEventListener('wheel',e=>{
+    let el=doc()?.elementFromPoint(point(e).x,point(e).y);
+    while(el&&el!==doc().body&&!(el.scrollHeight>el.clientHeight+1&&/auto|scroll/.test(styleOf(el).overflowY)))el=el.parentElement;
+    if(el&&el!==doc().body){e.preventDefault();el.scrollTop+=e.deltaY;draw()}
+  },{passive:false});
   $('design').addEventListener('change',mode);
   $('mode').addEventListener('change',()=>{panelKey='';draw()});
   /* typing in the source changes element order, so drop the selection */

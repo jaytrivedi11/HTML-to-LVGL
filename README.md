@@ -266,6 +266,7 @@ tests/render/render.sh             # build LVGL 9.2 and render each example to t
 
 ## Limitations
 
+- **Scrolling** works on any container with `overflow: auto` or `scroll` (give it a fixed height, and `flex-shrink: 0` on flex children). `scrollbar-color` sets the thumb colour and `scrollbar-width: none` hides it. The screen itself does not scroll, so wrap long content in a container.
 - **Bold and other weights.** LVGL's built-in Montserrat comes in one weight. Bold text converts at normal weight; generate a custom font with the [LVGL font converter](https://lvgl.io/tools/fontconverter) and swap it in.
 - **Images** are referenced, not converted. Convert each file with the [LVGL image converter](https://lvgl.io/tools/imageconverter) to the array name shown in `ui.c`. In the preview, relative image paths have nothing to resolve against, so use an absolute URL there or rely on the image's box for placement.
 - **Not converted:** CSS transforms, animations and transitions, background images, radial and conic gradients, text shadows, inset shadows, gradients with more than two stops (first and last colours are used), and `:hover` / `:active` / `:focus` styles.

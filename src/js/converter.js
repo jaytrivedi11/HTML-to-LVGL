@@ -132,6 +132,18 @@ function convert(doc,o){
     const rg=Math.round(px(cs.rowGap)),cg=Math.round(px(cs.columnGap));st(v,'pad_row',rg);st(v,'pad_column',cg);
   }
   const isSwitch=el=>el.getAttribute('role')==='switch'||el.classList.contains('switch');
+  const scrolls=cs=>/auto|scroll/.test(cs.overflowX+' '+cs.overflowY);
+  /* lv_obj_remove_style_all() also removes the theme's scrollbar, so it has to be styled explicitly */
+  function scrollbar(v,el,cs){
+    const hor=el.scrollWidth>el.clientWidth+1,ver=el.scrollHeight>el.clientHeight+1;
+    if(hor!==ver)P(`lv_obj_set_scroll_dir(${v}, ${hor?'LV_DIR_HOR':'LV_DIR_VER'});`);
+    if(cs.scrollbarWidth==='none'){P(`lv_obj_set_scrollbar_mode(${v}, LV_SCROLLBAR_MODE_OFF);`);return}
+    if(cs.overflowX==='scroll'||cs.overflowY==='scroll')P(`lv_obj_set_scrollbar_mode(${v}, LV_SCROLLBAR_MODE_ON);`);
+    const thumb=cs.scrollbarColor&&cs.scrollbarColor!=='auto'?col((cs.scrollbarColor.match(/rgba?\([^)]*\)/)||[])[0]):null;
+    const sb='LV_PART_SCROLLBAR';
+    st(v,'width',4,sb);st(v,'bg_color',thumb?hex(thumb):'lv_color_hex(0x9E9E9E)',sb);st(v,'bg_opa',thumb?opa(thumb.a):'LV_OPA_COVER',sb);
+    st(v,'radius','LV_RADIUS_CIRCLE',sb);st(v,'pad_right',2,sb);st(v,'pad_bottom',2,sb);
+  }
   function leafText(el){
     if(!el.innerText.trim())return false;
     for(const d of el.querySelectorAll('*')){
@@ -158,7 +170,7 @@ function convert(doc,o){
       if(ty==='radio'){warns.add('Radio buttons become checkboxes; make them exclusive in your event code.');return'checkbox'}
       if(ty==='range')return'slider';if(['button','submit','reset'].includes(ty))return'button';if(ty==='hidden')return'skip';return'textarea'}
     if(t==='label'){const inp=el.querySelector('input[type=checkbox],input[type=radio]');if(inp&&!isSwitch(inp)&&el.querySelectorAll('*').length===1+el.querySelectorAll('br,b,i,span,strong,em').length)return'checklabel'}
-    if(leafText(el))return'label';
+    if(leafText(el)&&!scrolls(cs))return'label';
     return'obj';
   }
   function opts(el){
@@ -203,7 +215,7 @@ function convert(doc,o){
         if(hasBox(cs))box(v,cs,r,false);common(v,el,cs,ctx,true);note='symbol';break}
       case'obj':{
         mk('lv_obj_create');P(`lv_obj_remove_style_all(${v});`);place(v,r,pEl,ctx,r.w,r.h);box(v,cs,r,false);pad(v,cs,false);
-        if(!/auto|scroll/.test(cs.overflow))P(`${API.rm}(${v}, LV_OBJ_FLAG_SCROLLABLE);`);
+        if(scrolls(cs))scrollbar(v,el,cs);else P(`${API.rm}(${v}, LV_OBJ_FLAG_SCROLLABLE);`);
         const fl=o.flex&&/flex/.test(cs.display);if(fl)flexOn(v,cs);
         common(v,el,cs,ctx,false);out.push('');marks.push({r,k:'obj'});walk(el,v,el,fl);return}
       case'button':{
