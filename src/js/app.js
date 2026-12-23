@@ -41,7 +41,7 @@ $('starts').insertAdjacentHTML('beforeend',EX.map((e,i)=>`<button class="mi" dat
 const KEY='h2lvgl.v1';
 let cur='c',res=null,timer=0;
 function save(){try{localStorage.setItem(KEY,JSON.stringify({html:$('src-html').value,css:$('src-css').value,w:$('w').value,h:$('h').value,ver:$('ver').value,mode:$('mode').value,fonts:$('fonts').value,prefix:$('prefix').value}))}catch(e){}}
-function load(ex){const e=EX[ex];$('src-html').value=e.html;$('src-css').value=e.css;$('w').value=e.w;$('h').value=e.h;$('mode').value=e.mode;syncPreset();build()}
+function load(ex){H2L.designer.reset();const e=EX[ex];$('src-html').value=e.html;$('src-css').value=e.css;$('w').value=e.w;$('h').value=e.h;$('mode').value=e.mode;syncPreset();build()}
 function fit(){
   const W=+$('w').value||320,H=+$('h').value||240,st=$('stage');
   const s=Math.min(2,(st.clientWidth-32)/W,(st.clientHeight-32||400)/H);
@@ -72,7 +72,7 @@ function run(d){
     fonts:$('fonts').value.split(/[,\s]+/).map(Number).filter(n=>n>=8&&n<=48&&n%2===0)};
   try{res=convert(d,o)}catch(err){res={c:'/* Conversion failed: '+err.message+' */',h:'',e:'',warns:['Conversion error: '+err.message],marks:[],count:0,fonts:[],events:0,images:0};console.error(err)}
   window.__lvgl=res;
-  show();overlay(d);
+  show();overlay(d);H2L.designer.refresh();
   $('meta').innerHTML=`<span><i class="dot" style="background:${res.warns.length?'#d4a73c':'#6aa84f'}"></i>${res.warns.length?res.warns.length+' notes':'Ready'}</span><span>LVGL <b>${o.ver==='9'?'9.x':'8.3'}</b></span><span><b>${o.w} × ${o.h}</b></span><span><b>${res.count}</b> widgets</span><span><b>${res.events}</b> events</span><span>Fonts <b>${res.fonts.join(', ')||'none'}</b></span>${res.images?`<span><b>${res.images}</b> images</span>`:''}<span>Zoom <b>${Math.round(fit()*100)}%</b></span>`;
   $('warns').innerHTML=res.warns.length?`<h3>Conversion notes</h3><ul>${res.warns.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:`<p class="ok">No issues. Everything on this screen converted.</p>`;
 }
@@ -107,7 +107,9 @@ $('copy').addEventListener('click',async()=>{
   try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch(e){const r=document.createRange();r.selectNodeContents($('out'));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected, press Ctrl+C'}
   setTimeout(()=>b.textContent='Copy',1600);
 });
-new ResizeObserver(()=>fit()).observe($('stage'));
+new ResizeObserver(()=>{fit();H2L.designer.refresh()}).observe($('stage'));
+H2L.app={build,schedule};
+H2L.designer.init();
 
 /* boot */
 let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
