@@ -102,10 +102,30 @@ $('boxes').addEventListener('change',()=>{const d=$('pv').contentDocument;if(d)o
 document.querySelectorAll('textarea.ed').forEach(t=>t.addEventListener('keydown',e=>{
   if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();const s=t.selectionStart;t.setRangeText('  ',s,t.selectionEnd,'end');schedule()}
 }));
+/* Copy inside the click itself. execCommand also works in sandboxed frames where the async Clipboard API is refused. */
+function copyNow(text){
+  const t=document.createElement('textarea'),back=document.activeElement;
+  t.value=text;t.setAttribute('readonly','');t.style.cssText='position:fixed;left:0;top:0;opacity:0';
+  document.body.appendChild(t);t.select();
+  let ok=false;try{ok=document.execCommand('copy')}catch(e){}
+  t.remove();back?.focus();return ok;
+}
+const selectCode=()=>{$('out').focus();getSelection().selectAllChildren($('out'))};
 $('copy').addEventListener('click',async()=>{
-  const t=res?.[cur]||'';const b=$('copy');
-  try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch(e){const r=document.createRange();r.selectNodeContents($('out'));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected, press Ctrl+C'}
+  const text=res?.[cur]||'',b=$('copy');if(!text)return;
+  let ok=copyNow(text);
+  if(!ok)try{await navigator.clipboard.writeText(text);ok=true}catch(e){}
+  if(!ok)selectCode();
+  b.textContent=ok?'Copied':'Copy blocked: press Ctrl+C';
   setTimeout(()=>b.textContent='Copy',1600);
+});
+/* Ctrl/Cmd+A in the output panel selects only the code, so Ctrl/Cmd+C copies the whole file. */
+let inOutput=false;
+document.addEventListener('pointerdown',e=>{inOutput=!!e.target.closest('.p3')});
+document.addEventListener('keydown',e=>{
+  if(!(e.ctrlKey||e.metaKey)||e.key.toLowerCase()!=='a'||!inOutput||cur==='ref')return;
+  if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
+  e.preventDefault();selectCode();
 });
 new ResizeObserver(()=>{fit();H2L.designer.refresh()}).observe($('stage'));
 H2L.app={build,schedule};
