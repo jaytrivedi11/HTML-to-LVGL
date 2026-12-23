@@ -226,6 +226,7 @@ function start(e){
 }
 function moving(e){
   if(!drag)return;
+  if(!e.buttons)return end();
   const p=point(e),dx=p.x-drag.p.x,dy=p.y-drag.p.y;
   if(!drag.moved&&Math.hypot(dx,dy)<3)return;
   drag.moved=true;
@@ -271,23 +272,44 @@ function keys(e){
   if(d){e.preventDefault();const el=selected();if(el&&!isFlow(el))move(sel,d[0],d[1])}
 }
 
+/* ---------- palette drag ---------- */
+let cancelCarry=null;
+/* Listens on the whole window: a release that the palette button never hears
+   must not leave the drag label stuck on screen. */
+function carry(name,k,start){
+  cancelCarry?.();
+  const ghost=$('ghost');ghost.textContent=name;
+  let last=start,moved=false;
+  const place=ev=>{
+    const r=$('scrn').getBoundingClientRect();
+    if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)return;
+    $('design').checked=true;mode();add(k,point(ev));$('hit').focus();
+  };
+  const stop=()=>{
+    ghost.hidden=true;cancelCarry=null;
+    removeEventListener('pointermove',follow,true);removeEventListener('pointerup',release,true);
+    removeEventListener('pointercancel',stop,true);removeEventListener('blur',stop);removeEventListener('keydown',escape,true);
+  };
+  const release=ev=>{stop();if(moved)place(ev)};
+  const follow=ev=>{
+    /* no button held any more: the release was missed, so drop where it was last held */
+    if(!ev.buttons)return release(last);
+    last=ev;moved=moved||Math.hypot(ev.clientX-start.clientX,ev.clientY-start.clientY)>3;
+    if(!moved)return;
+    ghost.hidden=false;ghost.style.left=ev.clientX+10+'px';ghost.style.top=ev.clientY+10+'px';
+  };
+  const escape=ev=>{if(ev.key==='Escape')stop()};
+  addEventListener('pointermove',follow,true);addEventListener('pointerup',release,true);
+  addEventListener('pointercancel',stop,true);addEventListener('blur',stop);addEventListener('keydown',escape,true);
+  cancelCarry=stop;
+}
+
 /* ---------- wiring ---------- */
 function init(){
   const bar=$('palette');
   PALETTE.forEach(([name],k)=>{
     const b=document.createElement('button');b.className='pal';b.textContent=name;bar.appendChild(b);
-    b.addEventListener('pointerdown',e=>{
-      e.preventDefault();b.setPointerCapture(e.pointerId);
-      const ghost=$('ghost');ghost.textContent=name;
-      const follow=ev=>{ghost.hidden=false;ghost.style.left=ev.clientX+10+'px';ghost.style.top=ev.clientY+10+'px'};
-      const drop=ev=>{
-        b.removeEventListener('pointermove',follow);b.removeEventListener('pointerup',drop);b.removeEventListener('pointercancel',drop);ghost.hidden=true;
-        if(ev.type!=='pointerup')return;
-        const r=$('scrn').getBoundingClientRect();
-        if(ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top&&ev.clientY<=r.bottom){$('design').checked=true;mode();add(k,point(ev));$('hit').focus()}
-      };
-      b.addEventListener('pointermove',follow);b.addEventListener('pointerup',drop);b.addEventListener('pointercancel',drop);
-    });
+    b.addEventListener('pointerdown',e=>{if(e.button===0){e.preventDefault();carry(name,k,e)}});
     /* keyboard: Enter adds the widget to the middle of the screen */
     b.addEventListener('click',e=>{if(e.detail===0)add(k,{x:doc().body.clientWidth/2,y:doc().body.clientHeight/2})});
   });
