@@ -78,3 +78,27 @@ td:nth-child(2) code{color:#dcdcaa}
 .ghost{position:fixed;z-index:9;pointer-events:none;background:var(--sel);color:#fff;padding:2px 8px;border-radius:3px}
 [hidden]{display:none!important}
 @media(max-width:760px){.stage{min-height:300px}}
+
+/* source editors (VS Code dark colours) */
+.pane>.CodeMirror{flex:1;height:auto;min-height:0;font:12.5px/1.55 var(--mono);user-select:text}
+.cm-s-h2l.CodeMirror{background:var(--edit);color:#d4d4d4}
+.cm-s-h2l .CodeMirror-gutters{background:var(--edit);border:0}
+.cm-s-h2l .CodeMirror-linenumber{color:#6e7681;padding:0 8px 0 6px}
+.cm-s-h2l .CodeMirror-cursor{border-left:2px solid #aeafad}
+.cm-s-h2l .CodeMirror-activeline-background{background:#282828}
+.cm-s-h2l .CodeMirror-selected,.cm-s-h2l.CodeMirror-focused .CodeMirror-selected{background:#264f78}
+.cm-s-h2l .CodeMirror-matchingbracket{color:inherit!important;outline:1px solid #888}
+.cm-s-h2l .CodeMirror-matchingtag{background:#3a3d41}
+.cm-s-h2l .cm-tag{color:#569cd6}.cm-s-h2l .cm-tag.cm-bracket,.cm-s-h2l .cm-bracket{color:#808080}
+.cm-s-h2l .cm-attribute,.cm-s-h2l .cm-property{color:#9cdcfe}
+.cm-s-h2l .cm-string,.cm-s-h2l .cm-string-2,.cm-s-h2l .cm-atom{color:#ce9178}
+.cm-s-h2l .cm-number{color:#b5cea8}.cm-s-h2l .cm-comment{color:#6a9955}
+.cm-s-h2l .cm-keyword,.cm-s-h2l .cm-def{color:#c586c0}
+.cm-s-h2l .cm-variable,.cm-s-h2l .cm-variable-2{color:#9cdcfe}
+.cm-s-h2l .cm-variable-3,.cm-s-h2l .cm-callee{color:#dcdcaa}
+.cm-s-h2l .cm-qualifier,.cm-s-h2l .cm-builtin,.cm-css-src.cm-s-h2l .cm-tag{color:#d7ba7d}
+.cm-s-h2l .cm-error{color:#f48771}
+.CodeMirror-hints{z-index:20;background:#252526;border:1px solid #454545;border-radius:3px;font:12px/1.5 var(--mono);box-shadow:0 4px 14px rgba(0,0,0,.5);max-height:220px}
+.CodeMirror-hint{color:#d4d4d4;padding:1px 10px}
+li.CodeMirror-hint-active{background:#04395e;color:#fff}
+@media(max-width:760px){.pane>.CodeMirror{height:320px;flex:none}}

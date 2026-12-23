@@ -7,6 +7,7 @@ Most ESP32 touch-display projects build their UI with LVGL, but there is no gene
 ![The HTML to LVGL editor](docs/images/editor.png)
 
 - Visual designer: drag widgets from a palette, move and resize them, edit properties. Every change is written back to your HTML.
+- VS Code style editor: syntax colours, line numbers, auto-closing tags and suggestions for HTML, CSS and LVGL attributes.
 - Runs entirely in the browser. No install, no build step, no account.
 - Pixel-exact: any CSS layout (grid, flex, margins, absolute positioning) is measured and placed in LVGL.
 - The preview uses Montserrat Medium, the font LVGL ships with, so text sizes and wrapping match the panel.
@@ -52,7 +53,7 @@ The window has three panels, with a toolbar on top and a status bar at the botto
 | Area | What it does |
 |---|---|
 | **Toolbar** | Screen preset or custom width × height, LVGL version (9.x / 8.3), layout mode, enabled font sizes, function prefix. |
-| **Source** | `index.html` and `style.css` tabs. Tab inserts two spaces. Your work is saved in the browser automatically. |
+| **Source** | `index.html` and `style.css` tabs with syntax colours and suggestions. Ctrl+Space opens suggestions, Ctrl/Cmd+/ toggles comments. Type a widget name such as `slider` on an empty line to insert it. Your work is saved in the browser automatically. |
 | **Preview** | Your screen at the exact display resolution, with the widget palette above and the properties panel below. *Widget outlines* shows which LVGL widget each element becomes. |
 | **Output** | `ui.c`, `ui.h`, `ui_events.c`, and a **Reference** tab with the full mapping table. **Copy** copies the open file. Conversion notes (anything skipped or approximated) appear below the code. |
 | **Status bar** | Widget, event and font counts, target version, resolution and zoom. |
@@ -286,6 +287,7 @@ HTML-to-LVGL/
 │       ├── converter.js    DOM → LVGL C generator (v8.3 / v9.x)
 │       ├── highlight.js    C syntax highlighting for the output panel
 │       ├── examples.js     built-in example screens
+│       ├── editor.js       syntax colours and suggestions (CodeMirror 5, from cdnjs)
 │       ├── designer.js     drag and drop, selection and properties panel
 │       └── app.js          wires the editor, preview and output together
 ├── tests/
@@ -295,7 +297,7 @@ HTML-to-LVGL/
 └── docs/images/            screenshots used in this README
 ```
 
-The converter has no dependencies. `H2L.convert(document, options)` takes any rendered document and returns `{ c, h, e, warns, marks }`, so it can be reused in other tools such as a CLI or a VS Code extension.
+The converter has no dependencies (the source editor loads CodeMirror from cdnjs). `H2L.convert(document, options)` takes any rendered document and returns `{ c, h, e, warns, marks }`, so it can be reused in other tools such as a CLI or a VS Code extension.
 
 ## Roadmap
 
