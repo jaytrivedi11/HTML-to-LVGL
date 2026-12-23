@@ -10,6 +10,9 @@
 'use strict';
 const $=i=>document.getElementById(i);
 const PALETTE=[
+  ['Row','<div data-layout="row" style="display:flex;flex-direction:row;align-items:center;gap:8px;padding:8px;width:260px;min-height:56px"></div>'],
+  ['Column','<div data-layout="column" style="display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:8px;width:150px;min-height:160px"></div>'],
+  ['Stack','<div data-layout="stack" style="position:relative;width:160px;height:120px"></div>'],
   ['Label','<span>Label</span>'],
   ['Button','<button style="width:110px;height:40px;border:0;border-radius:8px;background:#2196f3;color:#ffffff">Button</button>'],
   ['Switch','<input type="checkbox" role="switch">'],
@@ -62,7 +65,9 @@ function containerAt(p,skip){
 }
 /* In "CSS flex" layout mode, flex/grid items keep flowing and are reordered; in absolute mode everything moves freely. */
 const flexMode=()=>$('mode').value==='flex';
-const isFlow=el=>{const p=el.parentElement,c=styleOf(el);return flexMode()&&p&&/flex|grid/.test(styleOf(p).display)&&c.position!=='absolute'&&c.position!=='fixed'};
+/* Rows and columns arrange their children themselves, in both layout modes. */
+const lines=el=>/^(row|column)$/.test(el?.dataset.layout||'');
+const isFlow=el=>{const p=el.parentElement,c=styleOf(el);return!!p&&(lines(p)||flexMode()&&/flex|grid/.test(styleOf(p).display))&&c.position!=='absolute'&&c.position!=='fixed'};
 /* the sibling a flex/grid item should be inserted before */
 function insertionPoint(box,p,skip){
   const column=/flex/.test(styleOf(box).display)&&styleOf(box).flexDirection.startsWith('column');
@@ -82,8 +87,9 @@ function add(k,p){
   const tmp=d.createElement('div');tmp.innerHTML=markup;const el=tmp.firstElementChild;
   el.id=freeId(name.toLowerCase().replace(/\W/g,''));
   remember();
-  if(flexMode()&&/flex|grid/.test(styleOf(box).display)){
+  if(lines(box)||flexMode()&&/flex|grid/.test(styleOf(box).display)){
     const before=insertionPoint(box,p);
+    if(lines(box)){el.style.flex='none';el.style.margin='0'}
     parent.insertBefore(el,before?src[all.indexOf(before)]:null);
   }else{
     const r=box.getBoundingClientRect(),cs=styleOf(box),body=box===doc().body;
@@ -115,9 +121,20 @@ function reparent(i,next){
   if(next.left>=pr.left&&next.top>=pr.top&&next.left+next.width<=pr.right+.5&&next.top+next.height<=pr.bottom+.5)return false;
   const box=containerAt({x:next.left+next.width/2,y:next.top+next.height/2},el);
   if(box===parent)return false;
-  const all=live(),d=parse(),src=[...d.body.querySelectorAll('*')],s=src[i],target=box===doc().body?d.body:src[all.indexOf(box)];
+  return relocate(i,box,next);
+}
+/* move a widget into another container, keeping its place on screen (or its slot, in a row or column) */
+function relocate(i,box,next,p){
+  const el=live()[i],all=live(),d=parse(),src=[...d.body.querySelectorAll('*')],s=src[i],target=box===doc().body?d.body:src[all.indexOf(box)];
   if(!s||!target)return false;
   remember();
+  if(lines(box)){
+    const before=insertionPoint(box,p,el);
+    ['position','left','top','right','bottom'].forEach(k=>s.style.removeProperty(k));
+    s.style.margin='0';s.style.flex='none';
+    target.insertBefore(s,before?src[all.indexOf(before)]:null);
+    sel=[...d.body.querySelectorAll('*')].indexOf(s);commit(d,true);return true;
+  }
   const body=box===doc().body,br=box.getBoundingClientRect(),cs=styleOf(box);
   if(!body&&cs.position==='static')target.style.position='relative';
   Object.entries({position:'absolute',margin:'0',right:'auto',bottom:'auto',width:el.offsetWidth+'px',height:el.offsetHeight+'px',
@@ -149,7 +166,18 @@ function duplicate(){
 }
 
 /* ---------- selection box ---------- */
+function guides(){
+  const hit=$('hit'),s=scale();
+  hit.querySelectorAll('.guide').forEach(g=>g.remove());
+  if(!$('design').checked)return;
+  live().filter(e=>e.dataset.layout).forEach(e=>{
+    const r=e.getBoundingClientRect(),g=document.createElement('div');g.className='guide';g.dataset.name=e.dataset.layout;
+    Object.assign(g.style,{left:r.left*s+'px',top:r.top*s+'px',width:r.width*s+'px',height:r.height*s+'px'});
+    hit.prepend(g);
+  });
+}
 function draw(rect){
+  if(!rect)guides();
   const box=$('selbox'),el=selected();
   if(!$('design').checked||(!el&&!rect)){box.hidden=true}
   else{
@@ -179,7 +207,7 @@ function panel(){
   panelKey=key;host.textContent='';
   if(!el){host.textContent=$('design').checked?'Drag a widget from the palette, or click one to select it.':'Design mode is off: the preview is interactive.';return}
   const i=sel,c=styleOf(el),tag=el.tagName,type=el.getAttribute('type'),r=el.getBoundingClientRect();
-  const head=document.createElement('b');head.textContent=(el.dataset.lv||(el.dataset.symbol?'symbol':tag.toLowerCase()+(type?' '+type:'')));host.appendChild(head);
+  const head=document.createElement('b');head.textContent=(el.dataset.layout||el.dataset.lv||(el.dataset.symbol?'symbol':tag.toLowerCase()+(type?' '+type:'')));host.appendChild(head);
   field('id',el.id,'text',v=>edit(i,e=>{v=v.replace(/\W/g,'_');v?e.id=v:e.removeAttribute('id')}));
   if(el.children.length===0&&!/INPUT|SELECT|TEXTAREA|PROGRESS|IMG/.test(tag)&&!el.dataset.lv&&!el.dataset.symbol&&(el.textContent.trim()||/SPAN|P|BUTTON|H\d/.test(tag)))
     field('Text',el.textContent.trim(),'text',v=>edit(i,e=>{e.textContent=v}));
@@ -188,6 +216,13 @@ function panel(){
   if(tag==='SELECT')field('Options (a|b)',[...el.options].map(o=>o.text).join('|'),'text',v=>edit(i,e=>{e.textContent='';v.split('|').forEach(t=>{const o=e.ownerDocument.createElement('option');o.textContent=t.trim();e.appendChild(o)})}));
   if(tag==='INPUT'&&(type==='text'||!type))field('Placeholder',el.getAttribute('placeholder')||'','text',v=>edit(i,e=>e.setAttribute('placeholder',v)));
   if(tag==='IMG')field('Source',el.getAttribute('src')||'','text',v=>edit(i,e=>e.setAttribute('src',v)));
+  if(lines(el)){
+    const choice=(label,prop,now,options)=>field(label,options.some(o=>o[0]===now)?now:'flex-start','select',v=>setStyle(i,{[prop]:v}),{innerHTML:options.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')});
+    field('Gap',parseInt(c.rowGap)||0,'number',v=>setStyle(i,{gap:v+'px'}),{min:0});
+    field('Padding',parseInt(c.paddingTop)||0,'number',v=>setStyle(i,{padding:v+'px'}),{min:0});
+    choice('Align','align-items',c.alignItems,[['flex-start','Start'],['center','Center'],['flex-end','End'],['stretch','Stretch']]);
+    choice('Spread','justify-content',c.justifyContent,[['flex-start','Start'],['center','Center'],['flex-end','End'],['space-between','Space between'],['space-evenly','Evenly']]);
+  }
   const nudge=(dx,dy)=>move(i,dx,dy);
   if(!isFlow(el)){
     field('X',Math.round(r.left),'number',v=>nudge(v-r.left,0));
@@ -249,7 +284,9 @@ function end(){
   if(!g.moved||!g.now){draw();return}
   const el=selected();if(!el)return;
   if(!g.handle){
-    if(isFlow(el))reorder(sel,g.end);
+    const target=containerAt(g.end,el),parent=el.parentElement;
+    if(target!==parent&&(target.dataset.layout||parent.dataset.layout))relocate(sel,target,g.now,g.end);
+    else if(isFlow(el))reorder(sel,g.end);
     else if(!reparent(sel,g.now))move(sel,g.now.left-g.r.left,g.now.top-g.r.top);
   }else{
     const i=sel,props={width:Math.round(g.now.width)+'px',height:Math.round(g.now.height)+'px',flex:'none'};
@@ -329,7 +366,7 @@ function init(){
   $('src-html').addEventListener('input',()=>{sel=-1;panelKey='';draw()});
   mode();
 }
-function mode(){const on=$('design').checked;$('hit').hidden=!on;if(!on)sel=-1;panelKey='';$('props').textContent='';draw()}
+function mode(){const on=$('design').checked;if(!on)$('hit').querySelectorAll('.guide').forEach(g=>g.remove());$('hit').hidden=!on;if(!on)sel=-1;panelKey='';$('props').textContent='';draw()}
 
 H2L.designer={
   init,

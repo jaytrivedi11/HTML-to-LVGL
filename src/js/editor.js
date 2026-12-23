@@ -15,7 +15,7 @@ const $=i=>document.getElementById(i);
 const symbols=Object.keys(H2L.SYM);
 const LV=['arc','spinner','led','roller','dropdown','slider','bar','switch','checkbox','textarea','label','button','image','obj','none'];
 const events=['data-onpress','data-onlongpress','data-onrelease','onclick','onchange','oninput'];
-const extra={'data-lv':LV,'data-symbol':symbols,'data-value':null,'data-min':null,'data-max':null,'data-options':null,'data-rows':null};
+const extra={'data-layout':['row','column','stack'],'data-lv':LV,'data-symbol':symbols,'data-value':null,'data-min':null,'data-max':null,'data-options':null,'data-rows':null};
 events.forEach(e=>extra[e]=null);
 const schema={};
 for(const [tag,def] of Object.entries(CM.htmlSchema||{}))schema[tag]={...def,attrs:{id:null,class:null,style:null,...(def.attrs||{}),...extra}};
@@ -23,6 +23,9 @@ if(schema.input)schema.input.attrs.role=['switch'];
 
 /* typing a word on an empty line offers ready-made widgets */
 const SNIPPETS={
+  row:'<div data-layout="row" style="display:flex;gap:8px;align-items:center">\n  \n</div>',
+  column:'<div data-layout="column" style="display:flex;flex-direction:column;gap:8px">\n  \n</div>',
+  stack:'<div data-layout="stack" style="position:relative;width:160px;height:120px">\n  \n</div>',
   button:'<button id="btn" onclick="on_btn">Button</button>',
   label:'<span id="label">Label</span>',
   switch:'<input type="checkbox" role="switch" id="sw" onchange="on_switch">',

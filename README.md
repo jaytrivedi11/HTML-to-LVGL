@@ -10,6 +10,7 @@ Most ESP32 touch-display projects build their UI with LVGL, but there is no gene
 - VS Code style editor: syntax colours, line numbers, auto-closing tags and suggestions for HTML, CSS and LVGL attributes.
 - Tabs: the built-in examples plus your own designs (**+ New**), saved in your browser.
 - Round displays (GC9A01 and similar) with a circular preview and a warning for widgets that get cut off.
+- Row, Column and Stack layout containers: drop widgets in and rows and columns arrange them for you.
 - Runs entirely in the browser. No install, no build step, no account.
 - Pixel-exact: any CSS layout (grid, flex, margins, absolute positioning) is measured and placed in LVGL.
 - The preview uses Montserrat Medium, the font LVGL ships with, so text sizes and wrapping match the panel.
