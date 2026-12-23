@@ -6,6 +6,7 @@ Most ESP32 touch-display projects build their UI with LVGL, but there is no gene
 
 ![The HTML to LVGL editor](docs/images/editor.png)
 
+- Visual designer: drag widgets from a palette, move and resize them, edit properties. Every change is written back to your HTML.
 - Runs entirely in the browser. No install, no build step, no account.
 - Pixel-exact: any CSS layout (grid, flex, margins, absolute positioning) is measured and placed in LVGL.
 - The preview uses Montserrat Medium, the font LVGL ships with, so text sizes and wrapping match the panel.
@@ -18,6 +19,7 @@ Most ESP32 touch-display projects build their UI with LVGL, but there is no gene
 
 - [Quick start](#quick-start)
 - [Using the editor](#using-the-editor)
+- [Drag and drop designer](#drag-and-drop-designer)
 - [Adding the code to your firmware](#adding-the-code-to-your-firmware)
 - [HTML → LVGL mapping](#html--lvgl-mapping)
 - [Special attributes](#special-attributes)
@@ -51,7 +53,7 @@ The window has three panels, with a toolbar on top and a status bar at the botto
 |---|---|
 | **Toolbar** | Screen preset or custom width × height, LVGL version (9.x / 8.3), layout mode, enabled font sizes, function prefix. |
 | **Source** | `index.html` and `style.css` tabs. Tab inserts two spaces. Your work is saved in the browser automatically. |
-| **Preview** | Your screen rendered at the exact display resolution. *Widget outlines* shows which LVGL widget each element becomes. |
+| **Preview** | Your screen at the exact display resolution, with the widget palette above and the properties panel below. *Widget outlines* shows which LVGL widget each element becomes. |
 | **Output** | `ui.c`, `ui.h`, `ui_events.c`, and a **Reference** tab with the full mapping table. **Copy** copies the open file. Conversion notes (anything skipped or approximated) appear below the code. |
 | **Status bar** | Widget, event and font counts, target version, resolution and zoom. |
 
@@ -61,11 +63,33 @@ The window has three panels, with a toolbar on top and a status bar at the botto
 2. **Choose your LVGL version.** The API differences are handled for you: `lv_btn_create` → `lv_button_create`, `lv_scr_act` → `lv_screen_active`, `lv_img_*` → `lv_image_*`, `shadow_ofs_*` → `shadow_offset_*`, spinner arguments, event targets, and so on.
 3. **Match your fonts.** Enter the Montserrat sizes enabled in your `lv_conf.h`. Every CSS `font-size` snaps to the nearest one, and the header of `ui.c` lists exactly which `LV_FONT_MONTSERRAT_xx` defines to turn on.
 4. **Write HTML and CSS.** Use ids for anything your firmware must update later, and `onclick` / `onchange` for events.
-5. **Check the preview.** Turn on *Widget outlines* to see every widget and its type.
-6. **Read the notes** under the code. They list anything that could not be carried over exactly.
-7. **Copy the three files** into your project.
+5. **Arrange visually** if you like, using the [designer](#drag-and-drop-designer).
+6. **Check the preview.** Turn on *Widget outlines* to see every widget and its type.
+7. **Read the notes** under the code. They list anything that could not be carried over exactly.
+8. **Copy the three files** into your project.
 
 ![Thermostat example with the generated event stubs](docs/images/thermostat-events.png)
+
+## Drag and drop designer
+
+With **Design mode** on (the default), the preview is an editable canvas.
+
+| Action | How |
+|---|---|
+| Add a widget | Drag it from the palette onto the screen (or focus a palette button and press Enter). |
+| Select | Click a widget. |
+| Move | Drag it. Arrow keys nudge by 1 px, Shift + arrows by 10 px. |
+| Resize | Drag one of the eight handles. |
+| Edit | Use the properties panel: `id`, text, position, size, colours, radius, font size, value, checked state, event function name. |
+| Duplicate / delete | Ctrl/Cmd + D, Delete, or the panel buttons. |
+| Undo / redo | Ctrl/Cmd + Z, Ctrl/Cmd + Y (while the canvas is focused). |
+| Snap | *Snap 5px* rounds drag and resize to a 5 px grid. |
+
+The HTML stays the single source of truth: the designer writes inline styles into it, so you can switch between dragging and typing at any time. Dragging a widget out of its container moves it into the element underneath, because LVGL clips children to their parent.
+
+In **CSS flex → LVGL flex** layout mode, dragging an item inside a flex container reorders it instead of positioning it freely.
+
+Turn **Design mode** off to click and interact with the preview.
 
 ### Layout modes
 
@@ -261,6 +285,7 @@ HTML-to-LVGL/
 │       ├── converter.js    DOM → LVGL C generator (v8.3 / v9.x)
 │       ├── highlight.js    C syntax highlighting for the output panel
 │       ├── examples.js     built-in example screens
+│       ├── designer.js     drag and drop, selection and properties panel
 │       └── app.js          wires the editor, preview and output together
 ├── tests/
 │   ├── export_examples.py  headless export of every example
